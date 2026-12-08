@@ -11,3 +11,20 @@ footer{display:flex;justify-content:space-between;padding:22px 0 30px;border-top
 .answer-form{display:flex;gap:10px;margin-top:25px}.answer-form input{flex:1;min-width:0;padding:15px;border:1px solid #d9d4c9;background:#f9f6ef;font:15px 'DM Sans',sans-serif;outline:none}.answer-form input:focus{border-color:#d45b36}.answer-form .submit-button{width:auto;min-width:130px;justify-content:center;margin:0}.feedback{min-height:24px;margin-top:15px;color:#77796f;font-size:13px}.feedback.success{color:#38744a}
 .finished-card{margin-top:16px}.finished-card>span{color:#d45b36}.finished-card strong{display:block;margin-top:10px;font:36px 'Playfair Display',serif}.finished-card .submit-button{max-width:190px}.error-message{color:#b94728;font-size:13px}
 @media(max-width:650px){.page-shell{padding:0 22px}.topbar{height:68px}.topbar-note{font-size:8px}.hero{padding:78px 0 85px}h1{letter-spacing:-3px}.section-heading{align-items:start;gap:18px;flex-direction:column}h2{font-size:29px}.quiz-section{padding:45px 0 75px}footer{font-size:8px}.game-screen{padding-top:35px}.game-stats{gap:8px}.stat-card{padding:14px}.stat-card strong{font-size:25px}.game-question,.finished-card{padding:20px}.answer-form{flex-direction:column}.answer-form .submit-button{width:100%;min-height:46px}}
+
+
+/* Krillion-style one-answer rounds and depth reveal */
+.round-progress{display:flex;justify-content:space-between;gap:14px;margin:0 0 12px;color:#85867c;font:10px 'DM Mono',monospace;letter-spacing:1.2px}
+.krillion-screen .game-question h2{margin-top:28px}
+.krillion-screen .answer-form .submit-button{min-width:160px}
+.dive-stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;margin-top:16px;padding:24px 18px 30px;overflow:hidden;background:linear-gradient(180deg,#e6e8df 0%,#cbd7d2 48%,#9bb7b6 100%);border:1px solid #c5cec5;transition:min-height .7s ease}
+.dive-stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0,transparent 68px,rgba(255,255,255,.23) 69px,transparent 70px);pointer-events:none}
+.dive-depth-label{position:absolute;top:20px;left:22px;color:#526c68;font:10px 'DM Mono',monospace;letter-spacing:1.3px}
+.dive-result{position:relative;width:min(100%,520px);padding:28px;background:#fffdf8;border:1px solid #d9ded4;box-shadow:0 12px 35px rgba(32,50,45,.12);text-align:center;scroll-margin:24px}
+.dive-kicker{color:#d45b36;font:10px 'DM Mono',monospace;letter-spacing:1.4px}
+.dive-result strong{display:block;margin:12px 0;font:clamp(38px,7vw,58px) 'Playfair Display',serif;color:#20251f}
+.dive-result p{color:#77796f;font-size:13px;line-height:1.6}
+.dive-result .accepted-answer{color:#38744a}
+.dive-result .submit-button{max-width:220px;margin:22px auto 0;justify-content:center}
+.completion-screen{max-width:700px}
+@media(max-width:650px){.round-progress{font-size:8px}.krillion-screen .answer-form .submit-button{width:100%}.dive-result{padding:22px}}
