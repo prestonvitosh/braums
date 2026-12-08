@@ -4,7 +4,10 @@ import './style.css'
 
 type Quiz = { id: string; title: string; description: string | null }
 type Game = { session_id: string; question_text: string; time_limit: number; ends_at: string }
+type RestoredGame = Game & { quiz_id: string; total_points: number }
 type AnswerResult = { status: string; message?: string; points_awarded?: number; total_points?: number }
+
+const ACTIVE_SESSION_KEY = 'braums-active-session'
 
 export default function App() {
   const [quizzes, setQuizzes] = useState<Quiz[]>([])
@@ -25,8 +28,36 @@ export default function App() {
       if (!supabase) { setError('Supabase is not configured. Add your project URL and publishable key to .env.'); setLoading(false); return }
       const { data, error } = await supabase.from('quizzes').select('id, title, description').order('title')
       if (!active) return
-      if (error) setError(error.message)
-      else setQuizzes(data ?? [])
+      if (error) {
+        setError(error.message)
+      } else {
+        const loadedQuizzes = data ?? []
+        setQuizzes(loadedQuizzes)
+
+        // Restore the same server-timed session after refresh or reopening the page.
+        const savedSessionId = window.localStorage.getItem(ACTIVE_SESSION_KEY)
+        if (savedSessionId) {
+          const { data: restoredData, error: restoreError } = await supabase.rpc('get_quiz_session', { p_session_id: savedSessionId })
+          if (!active) return
+          const restored = restoredData as RestoredGame | null
+          const quiz = restored ? loadedQuizzes.find(item => item.id === restored.quiz_id) : null
+          if (restoreError || !restored || !quiz) {
+            window.localStorage.removeItem(ACTIVE_SESSION_KEY)
+          } else {
+            setSelectedQuiz(quiz)
+            setGame({
+              session_id: restored.session_id,
+              question_text: restored.question_text,
+              time_limit: restored.time_limit,
+              ends_at: restored.ends_at
+            })
+            setScore(restored.total_points)
+            if (new Date(restored.ends_at).getTime() <= Date.now()) {
+              setFeedback('Time is up! Your final score is shown below.')
+            }
+          }
+        }
+      }
       setLoading(false)
     }
     loadQuizzes()
@@ -52,6 +83,7 @@ export default function App() {
     if (error) setError(error.message)
     else {
       const newGame = data as Game
+      window.localStorage.setItem(ACTIVE_SESSION_KEY, newGame.session_id)
       setSelectedQuiz(quiz); setGame(newGame); setRemaining(newGame.time_limit)
       setScore(0); setAnswer(''); setFeedback('')
     }
@@ -78,7 +110,10 @@ export default function App() {
     setSubmitting(false)
   }
 
-  function backToQuizzes() { setGame(null); setSelectedQuiz(null); setFeedback(''); setError('') }
+  function backToQuizzes() {
+    window.localStorage.removeItem(ACTIVE_SESSION_KEY)
+    setGame(null); setSelectedQuiz(null); setFeedback(''); setError('')
+  }
 
   return (
     <main className="page-shell">
