@@ -98,7 +98,7 @@ export default function App() {
 
   // When the server deadline is reached, ask the server to close the round.
   useEffect(() => {
-    if (!supabase || !game || game.round_status !== 'playing' || remaining !== 0) return
+    if (!supabase || !game || game.round_status !== 'playing' || remaining !== 0 || new Date(game.ends_at).getTime() > Date.now()) return
     let active = true
     supabase.rpc('get_krillion_game', { p_session_id: game.session_id }).then(({ data, error }) => {
       if (!active || error || !data) return
