@@ -1,26 +1,94 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from './utils/supabase'
+import './style.css'
+
+type Quiz = {
+  id: string
+  title: string
+  description: string | null
+}
 
 export default function App() {
-	const [todos, setTodos] = useState([])
+  const [quizzes, setQuizzes] = useState<Quiz[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-	useEffect(() => {
-		async function getTodos() {
-			const { data: todos } = await supabase.from('todos').select()
+  useEffect(() => {
+    let active = true
 
-			if (todos) {
-				setTodos(todos)
-			}
-		}
+    async function loadQuizzes() {
+      if (!supabase) {
+        setError('Supabase is not configured yet. Add your project URL and publishable key to a local .env file.')
+        setLoading(false)
+        return
+      }
 
-		getTodos()
-	}, [])
+      const { data, error } = await supabase
+        .from('quizzes')
+        .select('id, title, description')
+        .order('title')
 
-	return (
-		<ul>
-			{todos.map((todo) => (
-				<li key={todo.id}>{todo.name}</li>
-			))}
-		</ul>
-	)
+      if (!active) return
+
+      if (error) setError(error.message)
+      else setQuizzes(data ?? [])
+      setLoading(false)
+    }
+
+    loadQuizzes()
+    return () => { active = false }
+  }, [])
+
+  return (
+    <main className="page-shell">
+      <header className="topbar">
+        <a className="wordmark" href="/">BRAUMS<span>QUIZ</span></a>
+        <span className="topbar-note">THE QUICK-THINKING QUIZ</span>
+      </header>
+
+      <section className="hero">
+        <div className="eyebrow"><span className="live-dot" /> THINK FAST. KNOW MORE.</div>
+        <h1>How much do<br />you <em>really</em> know?</h1>
+        <p className="hero-copy">Race the clock, enter your answers, and earn more points for the ones nobody else thinks of.</p>
+        <a className="scroll-link" href="#quizzes">PICK A QUIZ <span>↓</span></a>
+      </section>
+
+      <section className="quiz-section" id="quizzes">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">STEP INTO THE HOT SEAT</div>
+            <h2>Choose your challenge</h2>
+          </div>
+          <span className="section-index">01 / QUIZZES</span>
+        </div>
+
+        {loading ? (
+          <p className="status-message">Loading quizzes…</p>
+        ) : error ? (
+          <div className="status-card">
+            <strong>Almost ready.</strong>
+            <p>{error}</p>
+          </div>
+        ) : quizzes.length === 0 ? (
+          <div className="status-card">
+            <strong>No quizzes yet.</strong>
+            <p>Your Supabase connection is working. Add a quiz to the <code>quizzes</code> table and it will show up here.</p>
+          </div>
+        ) : (
+          <div className="quiz-grid">
+            {quizzes.map((quiz, index) => (
+              <article className="quiz-card" key={quiz.id}>
+                <div className="quiz-card-top"><span>CHALLENGE {String(index + 1).padStart(2, '0')}</span><span>↗</span></div>
+                <h3>{quiz.title}</h3>
+                <p>{quiz.description || 'A race against the clock. How many can you get?'}</p>
+                <button className="start-button" type="button" disabled>COMING SOON <span>→</span></button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <footer><span>BRAUMS QUIZ</span><span>BUILT FOR THE CURIOUS.</span></footer>
+    </main>
+  )
 }
