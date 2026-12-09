@@ -36,6 +36,8 @@ export default function App() {
   const [game, setGame] = useState<Game | null>(null)
   const [remaining, setRemaining] = useState(0)
   const [answer, setAnswer] = useState('')
+  const [invalidAnswer, setInvalidAnswer] = useState('')
+  const answerInputRef = useRef<HTMLInputElement>(null)
   const [score, setScore] = useState(0)
   const [starting, setStarting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -143,8 +145,8 @@ export default function App() {
     event.preventDefault()
     if (!supabase || !game || !answer.trim() || remaining <= 0 || submitting || game.round_status !== 'playing') return
     setSubmitting(true)
-    const submitted = answer
-    setAnswer('')
+    const submitted = answer.trim()
+    setInvalidAnswer('')
     const { data, error } = await supabase.rpc('submit_krillion_answer', {
       p_session_id: game.session_id,
       p_answer: submitted
@@ -163,6 +165,21 @@ export default function App() {
           points_awarded: points
         } : current)
         if (typeof result.total_points === 'number') setScore(result.total_points)
+        setAnswer('')
+        setInvalidAnswer('')
+      } else if (result.status === 'invalid') {
+        setInvalidAnswer(submitted)
+        answerInputRef.current?.animate(
+          [
+            { transform: 'translateX(0)', borderColor: '#c83f36', backgroundColor: '#fff0ed' },
+            { transform: 'translateX(-7px)' },
+            { transform: 'translateX(7px)' },
+            { transform: 'translateX(-5px)' },
+            { transform: 'translateX(5px)' },
+            { transform: 'translateX(0)', borderColor: '#c83f36', backgroundColor: '#fff0ed' }
+          ],
+          { duration: 380, easing: 'ease-in-out' }
+        )
       } else {
         setError(result.message || 'Could not submit that answer.')
       }
@@ -221,10 +238,10 @@ export default function App() {
             <h2>{game.question_text}</h2>
             <p>Give one country. A rare answer takes you deeper and earns more points.</p>
             <form className="answer-form" onSubmit={submitAnswer}>
-              <input autoFocus autoComplete="off" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Your one answer…" disabled={game.round_status !== 'playing' || remaining === 0 || submitting} />
+              <input ref={answerInputRef} autoFocus autoComplete="off" className={invalidAnswer ? 'answer-invalid' : ''} value={answer} onChange={e => { setAnswer(e.target.value); setInvalidAnswer('') }} placeholder="Your one answer…" disabled={game.round_status !== 'playing' || remaining === 0 || submitting} aria-invalid={Boolean(invalidAnswer)} aria-describedby={invalidAnswer ? 'answer-error' : undefined} />
               <button className="submit-button" type="submit" disabled={game.round_status !== 'playing' || remaining === 0 || submitting || !answer.trim()}>{submitting ? 'CHECKING…' : 'LOCK ANSWER ↗'}</button>
             </form>
-            <div className="feedback" aria-live="polite">{game.round_status === 'playing' ? 'You only get one answer for this question.' : game.round_status === 'correct' ? 'Accepted! Your answer scored.' : game.round_status === 'timeout' ? 'Time is up. No answer was locked in.' : 'That answer was not accepted. This question is over.'}</div>
+            <div className={`feedback${invalidAnswer ? ' feedback-error' : ''}`} aria-live="polite">{invalidAnswer ? <span id="answer-error">“{invalidAnswer}” not found. Try another answer.</span> : game.round_status === 'playing' ? 'You only get one answer for this question.' : game.round_status === 'correct' ? 'Accepted! Your answer scored.' : game.round_status === 'timeout' ? 'Time is up. No answer was locked in.' : 'That answer was not accepted. This question is over.'}</div>
           </div>
           {game.round_status !== 'playing' && (
             <div
