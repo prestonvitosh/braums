@@ -28,3 +28,8 @@ footer{display:flex;justify-content:space-between;padding:22px 0 30px;border-top
 .dive-result .submit-button{max-width:220px;margin:22px auto 0;justify-content:center}
 .completion-screen{max-width:700px}
 @media(max-width:650px){.round-progress{font-size:8px}.krillion-screen .answer-form .submit-button{width:100%}.dive-result{padding:22px}}
+
+
+/* Inline validation for answers that are not in the accepted answer bank */
+.answer-form input.answer-invalid{border-color:#c83f36;background:#fff0ed;box-shadow:0 0 0 2px rgba(200,63,54,.10)}
+.feedback.feedback-error{color:#b8322b;font-weight:600}
